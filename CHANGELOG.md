@@ -11,6 +11,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once it reache
 
 - `@corridor/receipts` defines the shared `Receipt` type and Zod schema, including provenance, SEP status values and decimal-string `Money` amounts.
 
+### Added — anchor signing key resolver (#846)
+
+- `@corridor/receipts` exports `AnchorKeyResolver`, which reads an anchor's `SIGNING_KEY` from its `stellar.toml` and keeps it for `ttlMs` (default 15 minutes), so a receipt callback does not cost a fetch. Concurrent lookups for one domain share one request, and the toml is read with the same domain and URL checks as `@corridor/probe`.
+- When a refresh sees a different key, the old one is returned as `previous` for `rotationWindowMs` (default 24 hours, provisional until the receipts SEP draft, #838, fixes the rotation rules).
+- Lookups return an `Outcome` and fail closed: an unreadable or invalid toml reports `FETCH_FAILED`, `BAD_TOML`, `NO_SIGNING_KEY` or `BAD_SIGNING_KEY`, even when an expired key is cached, and failures are not cached.
+
 ### Added — ed25519 receipt signature verification (#845)
 
 - `@corridor/receipts` exports `verifyReceiptSignature` with distinct errors for malformed input, invalid public keys and invalid signatures.
